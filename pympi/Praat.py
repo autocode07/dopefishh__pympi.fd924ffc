@@ -291,6 +291,8 @@ class TextGrid:
             raise Exception('Unknown mode')
 
     def to_eaf(self, skipempty=True, pointlength=0.1):
+        if pointlength <= 0:
+            raise ValueError('Pointlength should be strictly positive')
         """Convert the object to an pympi.Elan.Eaf object
 
         :param int pointlength: Length of respective interval from points in
@@ -300,10 +302,7 @@ class TextGrid:
         :raises ImportError: If the Eaf module can't be loaded.
         :raises ValueError: If the pointlength is not strictly positive.
         """
-        from pympi.Elan import Eaf
         eaf_out = Eaf()
-        if pointlength <= 0:
-            raise ValueError('Pointlength should be strictly positive')
         for tier in self.get_tiers():
             eaf_out.add_tier(tier.name)
             for ann in tier.get_intervals(True):
@@ -313,6 +312,7 @@ class TextGrid:
                     eaf_out.add_annotation(tier.name, int(round(ann[0]*1000)),
                                            int(round(ann[1]*1000)), ann[2])
         return eaf_out
+        from pympi.Elan import Eaf
 
 
 class Tier:
