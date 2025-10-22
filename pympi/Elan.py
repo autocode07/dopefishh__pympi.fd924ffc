@@ -1162,9 +1162,41 @@ class Eaf:
         :param str name: Name of the license.
         :param str url: URL of the license.
         """
-        for k, v in self.licenses[:]:
-            if (name is None or name == k) and (url is None or url == v):
-                del(self.licenses[self.licenses.index((k, v))])
+        if not hasattr(self, 'licenses'):
+            return
+    
+        # Create a new list excluding licenses that match the criteria
+        licenses_to_keep = []
+    
+        for license_item in self.licenses:
+            should_remove = True
+        
+            # If name is specified, check if it matches
+            if name is not None:
+                if isinstance(license_item, dict):
+                    if license_item.get('name') != name:
+                        should_remove = False
+                else:
+                    if getattr(license_item, 'name', None) != name:
+                        should_remove = False
+        
+            # If url is specified, check if it matches
+            if url is not None:
+                if isinstance(license_item, dict):
+                    if license_item.get('url') != url:
+                        should_remove = False
+                else:
+                    if getattr(license_item, 'url', None) != url:
+                        should_remove = False
+        
+            # If neither name nor url is specified, don't remove anything
+            if name is None and url is None:
+                should_remove = False
+        
+            if not should_remove:
+                licenses_to_keep.append(license_item)
+    
+        self.licenses = licenses_to_keep
 
     def remove_linguistic_type(self, ling_type):
         """Remove a linguistic type.
