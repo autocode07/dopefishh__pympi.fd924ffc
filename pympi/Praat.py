@@ -113,16 +113,6 @@ class TextGrid:
                 self.tiers.append(tier)
                 tier.xmin = float(nn(ifile, regfloat))
                 tier.xmax = float(nn(ifile, regfloat))
-                for i in range(int(nn(ifile, regint))):
-                    not short and next(ifile)  # skip intervals [\d]
-                    x1 = float(nn(ifile, regfloat))
-                    if tier.tier_type == 'IntervalTier':
-                        x2 = float(nn(ifile, regfloat))
-                        t = nn(ifile, regstr)
-                        tier.intervals.append((x1, x2, t))
-                    elif tier.tier_type == 'TextTier':
-                        t = nn(ifile, regstr)
-                        tier.intervals.append((x1, t))
 
     def sort_tiers(self, key=lambda x: x.name):
         """Sort the tiers given the key. Example key functions:
