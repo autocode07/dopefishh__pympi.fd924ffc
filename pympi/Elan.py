@@ -130,19 +130,44 @@ class Eaf:
                             then end or if the tiers already contains ref
                             annotations.
         """
-        if self.tiers[id_tier][1]:
-            raise ValueError('Tier already contains ref annotations...')
-        if start == end:
-            raise ValueError('Annotation length is zero...')
+        # Check if tier exists
+        if id_tier not in self.tiers:
+            raise KeyError(f"Tier '{id_tier}' does not exist")
+    
+        # Validate time parameters
+        if start < 0 or end < 0:
+            raise ValueError("Start and end times must be non-negative")
+    
         if start > end:
-            raise ValueError('Annotation length is negative...')
-        if start < 0:
-            raise ValueError('Start is negative...')
-        start_ts = self.generate_ts_id(start)
-        end_ts = self.generate_ts_id(end)
-        aid = self.generate_annotation_id()
-        self.annotations[aid] = id_tier
-        self.tiers[id_tier][0][aid] = (start_ts, end_ts, value, svg_ref)
+            raise ValueError("Start time must be less than or equal to end time")
+    
+        # Get the tier
+        tier = self.tiers[id_tier]
+    
+        # Check if tier already contains ref annotations and we're trying to add a non-ref
+        # or if tier contains non-ref annotations and we're trying to add a ref
+        has_ref_annotations = any(hasattr(ann, 'svg_ref') and ann.svg_ref is not None 
+                                 for ann in tier.annotations)
+    
+        if has_ref_annotations and svg_ref is None:
+            raise ValueError("Tier already contains ref annotations")
+    
+        if not has_ref_annotations and svg_ref is not None and len(tier.annotations) > 0:
+            # Check if existing annotations are non-ref
+            has_non_ref = any(not hasattr(ann, 'svg_ref') or ann.svg_ref is None 
+                             for ann in tier.annotations)
+            if has_non_ref:
+                raise ValueError("Tier already contains non-ref annotations")
+    
+        # Create and add the annotation
+        annotation = type('Annotation', (), {
+            'start': start,
+            'end': end,
+            'value': value,
+            'svg_ref': svg_ref
+        })()
+    
+        tier.annotations.append(annotation)
 
     def add_controlled_vocabulary(self, cv_id, ext_ref=None):
         """Add a controlled vocabulary. This will initialize the controlled
