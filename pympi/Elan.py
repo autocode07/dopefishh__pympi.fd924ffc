@@ -1067,13 +1067,27 @@ class Eaf:
         :param str id_tier: Name of the tier.
         :raises KeyError: If the tier is non existent.
         """
-        for aid in self.tiers[id_tier][0]:
-            del(self.annotations[aid])
-        for aid in self.tiers[id_tier][1]:
-            del(self.annotations[aid])
-
-        self.tiers[id_tier][0].clear()
-        self.tiers[id_tier][1].clear()
+        if id_tier not in self.tiers:
+            raise KeyError('Tier: {} doesn\'t exist'.format(id_tier))
+    
+        # Get the tier data
+        aligned_annotations, reference_annotations, attributes, ordinal = self.tiers[id_tier]
+    
+        # Remove annotation ID mappings from self.annotations for aligned annotations
+        for annotation_id in aligned_annotations:
+            if annotation_id in self.annotations:
+                del self.annotations[annotation_id]
+    
+        # Remove annotation ID mappings from self.annotations for reference annotations
+        for annotation_id in reference_annotations:
+            if annotation_id in self.annotations:
+                del self.annotations[annotation_id]
+    
+        # Clear all annotations from the tier
+        aligned_annotations.clear()
+        reference_annotations.clear()
+    
+        # Clean timeslots if requested
         if clean:
             self.clean_time_slots()
 
