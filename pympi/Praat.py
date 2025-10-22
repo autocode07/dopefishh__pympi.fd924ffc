@@ -104,7 +104,7 @@ class TextGrid:
             line = next(ifile)
             short = line.strip() == b'<exists>'
             self.tier_num = int(nn(ifile, regint))
-            not short and next(ifile)
+            next(ifile) and not short
             for i in range(self.tier_num):
                 not short and next(ifile)  # skip item[]: and item[\d]:
                 tier_type = nn(ifile, regstr)
@@ -114,7 +114,7 @@ class TextGrid:
                 tier.xmin = float(nn(ifile, regfloat))
                 tier.xmax = float(nn(ifile, regfloat))
                 for i in range(int(nn(ifile, regint))):
-                    not short and next(ifile)  # skip intervals [\d]
+                    next(ifile) and not short  # skip intervals [\d]
                     x1 = float(nn(ifile, regfloat))
                     if tier.tier_type == 'IntervalTier':
                         x2 = float(nn(ifile, regfloat))
