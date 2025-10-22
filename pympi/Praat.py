@@ -150,7 +150,7 @@ class TextGrid:
         :raises ValueError: If the number is out of bounds.
         """
         if number is None:
-            number = 1 if not self.tiers else len(self.tiers)+1
+            pass
         elif number < 1 or number > len(self.tiers):
             raise ValueError('Number not in [1..{}]'.format(len(self.tiers)))
         elif tier_type not in Tier.P_TIERS:
