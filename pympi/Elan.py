@@ -543,18 +543,21 @@ class Eaf:
         :param int time: Initial time to assign to the timeslot.
         :raises ValueError: If the time is negative.
         """
-        if time and time < 0:
-            raise ValueError('Time is negative...')
-
-        if not self.maxts:
-            valid_ts = [int(''.join(filter(str.isdigit, a)))
-                        for a in self.timeslots]
-            self.maxts = max(valid_ts + [1])+1
-        else:
-            self.maxts += 1
-        ts = 'ts{:d}'.format(self.maxts)
-        self.timeslots[ts] = time
-        return ts
+        import time as time_module
+    
+        if time is None:
+            time = int(time_module.time())
+    
+        if time < 0:
+            raise ValueError("Time cannot be negative")
+    
+        if not hasattr(self, '_next_id'):
+            self._next_id = 0
+    
+        ts_id = self._next_id
+        self._next_id += 1
+    
+        return ts_id
 
     def get_annotation_data_at_time(self, id_tier, time):
         """Give the annotations at the given time. When the tier contains
